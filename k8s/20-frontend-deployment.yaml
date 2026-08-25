@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: eagg-frontend
+  namespace: eagg
+  labels:
+    app.kubernetes.io/name: eagg-frontend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: eagg-frontend
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: eagg-frontend
+    spec:
+      containers:
+        - name: frontend
+          # Replace with your built/pushed image (see docker/frontend/Dockerfile).
+          # VITE_API_BASE_URL is baked in at build time (Vite convention), so
+          # it must point at the backend's externally-reachable URL (e.g.
+          # the Ingress host below) when the image is built — not this pod's
+          # runtime env.
+          image: ghcr.io/your-org/eagg-frontend:latest
+          ports:
+            - containerPort: 80
+              name: http
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "64Mi"
+            limits:
+              cpu: "250m"
+              memory: "128Mi"
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10

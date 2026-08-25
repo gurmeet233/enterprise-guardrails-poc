@@ -1,0 +1,79 @@
+# Non-secret backend configuration — mirrors .env.example. Secret-worthy
+# values (API keys, SECRET_KEY, Langfuse keys) live in 11-backend-secret.yaml
+# instead. Keep this in sync with .env.example when settings change.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: eagg-backend-config
+  namespace: eagg
+data:
+  APP_NAME: "Enterprise AI Guardrails Gateway"
+  APP_ENV: "production"
+  APP_DEBUG: "false"
+  API_VERSION: "v1"
+  API_HOST: "0.0.0.0"
+  API_PORT: "8000"
+  LOG_LEVEL: "INFO"
+  LOG_FORMAT: "json"
+
+  ALLOWED_ORIGINS: "https://eagg.example.com"
+  ALLOWED_HOSTS: "eagg-backend,localhost,127.0.0.1"
+
+  DATABASE_URL: "sqlite:////app/data/eagg.db"
+
+  LLM_PROVIDER: "openai"
+  LLM_MODEL: "gpt-4o"
+  LLM_TIMEOUT_SECONDS: "30"
+  LLM_MAX_RETRIES: "2"
+  LLM_RETRY_BACKOFF_BASE_SECONDS: "0.5"
+  LLM_RETRY_BACKOFF_MAX_SECONDS: "8.0"
+  LLM_RATE_LIMIT_REQUESTS_PER_MINUTE: "60"
+  LLM_MAX_CONCURRENT_REQUESTS: "5"
+  OPENAI_BASE_URL: "https://api.openai.com/v1"
+
+  INPUT_GUARDRAIL_PROVIDER: "llama_prompt_guard"
+  INPUT_GUARDRAIL_ENABLED: "true"
+  PROMPT_GUARD_MODEL: "meta-llama/Llama-Prompt-Guard-2-86M"
+  PROMPT_GUARD_TIMEOUT_SECONDS: "10"
+  PROMPT_GUARD_BLOCK_THRESHOLD: "0.75"
+  PROMPT_GUARD_FLAG_THRESHOLD: "0.4"
+  # Set to a reachable HuggingFace-style inference endpoint — with this
+  # blank and INPUT_GUARDRAIL_ENABLED=true, every chat request fails
+  # (this adapter has no offline mock, unlike the three below). See
+  # docs/troubleshooting.md.
+  PROMPT_GUARD_API_BASE_URL: ""
+
+  OUTPUT_GUARDRAIL_PROVIDER: "llama_guard"
+  OUTPUT_GUARDRAIL_ENABLED: "true"
+  LLAMA_GUARD_MODEL: "meta-llama/Llama-Guard-4-12B"
+  LLAMA_GUARD_TIMEOUT_SECONDS: "10"
+  LLAMA_GUARD_FORCE_MOCK: "false"
+  LLAMA_GUARD_API_BASE_URL: ""
+
+  PII_DETECTOR_PROVIDER: "google_dlp"
+  PII_DETECTOR_ENABLED: "true"
+  GOOGLE_DLP_PROJECT_ID: ""
+  PII_MASK_MODE: "mask"
+  PII_MASK_CHARACTER: "*"
+  PII_REPLACEMENT_TEXT: "[REDACTED]"
+  PII_MASK_REVEAL_COUNT: "4"
+  PII_DEFAULT_RISK_LEVEL: "medium"
+  PII_RISK_LEVEL_OVERRIDES: "SSN:critical,CREDIT_CARD:critical,BANK_ACCOUNT:high,MEDICAL_RECORD:high,PHI:high,PASSPORT:high,DRIVING_LICENSE:medium,EMAIL:low,PHONE:low"
+  PII_TIMEOUT_SECONDS: "10"
+  PII_FORCE_MOCK: "false"
+
+  POLICY_ENGINE_PROVIDER: "opa"
+  POLICY_ENGINE_ENABLED: "true"
+  OPA_SERVER_URL: "http://eagg-opa:8181"
+  OPA_TIMEOUT_SECONDS: "5"
+  POLICY_ENGINE_FORCE_MOCK: "false"
+
+  VALIDATION_ENGINE_PROVIDER: "promptfoo"
+  VALIDATION_ENGINE_ENABLED: "false"
+
+  OTEL_ENABLED: "true"
+  OTEL_SERVICE_NAME: "eagg-backend"
+  OTEL_EXPORTER_OTLP_ENDPOINT: "http://eagg-jaeger:4318/v1/traces"
+
+  PROMETHEUS_ENABLED: "true"
+  LANGFUSE_HOST: "https://cloud.langfuse.com"

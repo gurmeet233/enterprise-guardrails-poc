@@ -1,0 +1,28 @@
+[project]
+name = "local-prompt-guard"
+version = "0.1.0"
+description = "Local stand-in for a hosted Llama Prompt Guard 2 endpoint"
+requires-python = ">=3.11"
+
+dependencies = [
+    "fastapi==0.115.0",
+    "uvicorn[standard]==0.30.6",
+    "pydantic==2.9.2",
+    "transformers==4.45.2",
+    "torch==2.4.1",
+]
+
+# `server.py` is run in place (`uv run uvicorn server:app`), never
+# pip-installed as a package.
+[tool.uv]
+package = false
+
+# An 86M-parameter classifier has no use for GPU acceleration — pin torch to
+# the CPU-only wheel so `uv sync` doesn't pull CUDA (multiple GB) by default.
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

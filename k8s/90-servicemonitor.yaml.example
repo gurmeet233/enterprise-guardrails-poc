@@ -1,0 +1,28 @@
+# Not applied by default (hence the .example suffix — this repo's
+# kustomization.yaml deliberately does not include it) because it requires
+# the Prometheus Operator CRDs, which only exist if you've installed
+# kube-prometheus-stack (or the standalone prometheus-operator) in this
+# cluster. If you have, rename this file (drop `.example`) and add it to
+# kustomization.yaml's `resources` list — that's the realistic, standard
+# way to get Prometheus/Grafana/Alertmanager running in real Kubernetes,
+# rather than hand-rolling the Deployments docker-compose.yml uses for
+# local/demo purposes. See docs/deployment-guide.md.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: eagg-backend
+  namespace: eagg
+  labels:
+    # Match whatever label your kube-prometheus-stack Prometheus CR's
+    # `serviceMonitorSelector` expects — "release: prometheus" is the
+    # common default when installed via the kube-prometheus-stack Helm
+    # chart with its default values.
+    release: prometheus
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: eagg-backend
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s

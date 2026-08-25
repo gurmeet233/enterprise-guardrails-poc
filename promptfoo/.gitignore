@@ -1,0 +1,6 @@
+# node_modules/ is already ignored repo-wide (root .gitignore) — this file
+# only covers promptfoo-specific generated output.
+.promptfoo/
+reports/*
+!reports/.gitkeep
+*.log

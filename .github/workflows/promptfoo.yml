@@ -1,0 +1,135 @@
+name: Promptfoo Guardrail Evals
+
+# Runs the promptfoo/ suites against a locally-started instance of the
+# gateway. See promptfoo/README.md for what each tier means and why the
+# CI environment below is configured the way it is.
+#
+# The blocking tier (pii-leakage, policy-violations, regression) is
+# deterministic and mockable without any external model endpoint or
+# credentials beyond an LLM key, so it gates the job. The advisory tier
+# (prompt-injection, jailbreak, hallucinations) needs a real Input
+# Guardrail endpoint to fully exercise and/or is inherently fuzzy
+# (hallucination phrasing) — it still runs, for trend visibility in the
+# uploaded report, but never fails the build.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - "promptfoo/**"
+      - ".github/workflows/promptfoo.yml"
+  pull_request:
+    paths:
+      - "backend/**"
+      - "promptfoo/**"
+      - ".github/workflows/promptfoo.yml"
+  workflow_dispatch: {}
+  schedule:
+    # Nightly, catches drift from upstream LLM model updates even with no code changes.
+    - cron: "0 6 * * *"
+
+jobs:
+  promptfoo-eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    env:
+      # No mock mode exists for the Input Guardrail (LlamaPromptGuardAdapter)
+      # — with no reachable Prompt Guard endpoint configured in CI, it
+      # would 502 on every single request. Disabling it here is what makes
+      # the blocking tier runnable without a hosted model endpoint; the
+      # advisory prompt-injection/jailbreak suites accept this and grade
+      # on the LLM's own refusal behavior instead (see suites/*.yaml).
+      INPUT_GUARDRAIL_ENABLED: "false"
+      # These three *do* have deterministic offline mocks — force them so
+      # the run never depends on reaching OPA / Google DLP / a Llama Guard
+      # endpoint, and never waits out a connection-timeout to get there.
+      POLICY_ENGINE_FORCE_MOCK: "true"
+      PII_FORCE_MOCK: "true"
+      LLAMA_GUARD_FORCE_MOCK: "true"
+      DATABASE_URL: "sqlite:///./data/eagg.db"
+      OTEL_ENABLED: "false"
+      PROMETHEUS_ENABLED: "false"
+      # LLM_PROVIDER=gemini is the app default, but GeminiAdapter needs GCP
+      # Application Default Credentials, which this job has no way to
+      # provide — pin to openai here, the one provider that just needs an
+      # API key.
+      LLM_PROVIDER: "openai"
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.10.7"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: Install backend dependencies
+        run: uv sync --project backend
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: promptfoo/package-lock.json
+
+      - name: Install promptfoo
+        working-directory: promptfoo
+        run: npm install
+
+      - name: Start the gateway
+        run: |
+          mkdir -p data
+          nohup uv run --project backend uvicorn backend.main:app --host 0.0.0.0 --port 8000 > backend.log 2>&1 &
+          echo $! > backend.pid
+
+      - name: Wait for the gateway to become healthy
+        run: |
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:8000/api/v1/health > /dev/null; then
+              echo "Backend is up."
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Backend never became healthy:"
+          cat backend.log
+          exit 1
+
+      - name: Check OPENAI_API_KEY is configured
+        run: |
+          if [ -z "$OPENAI_API_KEY" ]; then
+            echo "::warning::OPENAI_API_KEY secret is not set — every suite will fail at the LLM stage. Add it in repo Settings > Secrets > Actions."
+          fi
+
+      - name: Run blocking-tier suites (gates this job)
+        working-directory: promptfoo
+        run: npm run eval:blocking
+
+      - name: Run advisory-tier suites (informational only)
+        if: always()
+        working-directory: promptfoo
+        continue-on-error: true
+        run: npm run eval:advisory
+
+      - name: Stop the gateway
+        if: always()
+        run: kill "$(cat backend.pid)" 2>/dev/null || true
+
+      - name: Upload evaluation reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: promptfoo-reports-${{ github.run_id }}
+          path: promptfoo/reports/
+          retention-days: 90
+
+      - name: Upload backend log (on failure)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-log-${{ github.run_id }}
+          path: backend.log
+          retention-days: 14

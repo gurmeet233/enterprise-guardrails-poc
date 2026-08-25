@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: eagg-backend
+  namespace: eagg
+  labels:
+    app.kubernetes.io/name: eagg-backend
+  annotations:
+    # Standard annotation kube-prometheus-stack's PodMonitor/ServiceMonitor
+    # selectors commonly key off — harmless if unused. See
+    # 90-servicemonitor.yaml.example and docs/deployment-guide.md.
+    prometheus.io/scrape: "true"
+    prometheus.io/path: "/metrics"
+    prometheus.io/port: "8000"
+spec:
+  selector:
+    app.kubernetes.io/name: eagg-backend
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http

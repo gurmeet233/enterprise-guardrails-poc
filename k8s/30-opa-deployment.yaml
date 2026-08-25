@@ -1,0 +1,50 @@
+# Mirrors docker-compose.yml's `opa` service: starts with no policies
+# loaded — the backend pushes a PolicyPack's Rego source in via
+# `POST /api/v1/policy-packs/{id}/activate` once it's reachable. OPA is
+# stateless (in-memory policy store) so it's safe to run >1 replica and
+# lose one — the backend re-pushes on the next activation call, and a
+# `kubectl exec ... backend.scripts.seed_policy_packs` (or your own
+# startup job) after a full restart re-seeds the PolicyPack rows/pushes.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: eagg-opa
+  namespace: eagg
+  labels:
+    app.kubernetes.io/name: eagg-opa
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: eagg-opa
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: eagg-opa
+    spec:
+      containers:
+        - name: opa
+          image: openpolicyagent/opa:latest
+          args: ["run", "--server", "--addr", "0.0.0.0:8181"]
+          ports:
+            - containerPort: 8181
+              name: http
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 30

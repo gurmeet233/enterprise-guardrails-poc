@@ -1,0 +1,71 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "OPA: Up",
+      "type": "shell",
+      "command": "docker compose up -d opa",
+      "presentation": { "reveal": "always", "panel": "dedicated" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Jaeger: Up",
+      "type": "shell",
+      "command": "docker compose up -d jaeger",
+      "presentation": { "reveal": "always", "panel": "dedicated" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Observability Stack: Up (Prometheus/Alertmanager/Grafana)",
+      "type": "shell",
+      "command": "docker compose up -d prometheus alertmanager grafana",
+      "presentation": { "reveal": "always", "panel": "dedicated" },
+      "problemMatcher": []
+    },
+    {
+      "label": "OPA: Seed & Activate Policy Packs",
+      "type": "shell",
+      "command": "./scripts/seed-policy-packs.ps1",
+      "dependsOn": ["OPA: Up", "Backend: Serve"],
+      "dependsOrder": "parallel",
+      "presentation": { "reveal": "always", "panel": "dedicated" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Backend: Serve",
+      "type": "shell",
+      "command": "uv run --project backend uvicorn backend.main:app --reload --app-dir . --host 0.0.0.0 --port 8000",
+      "isBackground": true,
+      "presentation": { "reveal": "always", "panel": "dedicated" },
+      "problemMatcher": {
+        "pattern": { "regexp": "^never-matches$", "file": 1, "location": 2, "message": 3 },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "^INFO:\\s+(Will watch|Uvicorn running)",
+          "endsPattern": "^INFO:\\s+Application startup complete\\."
+        }
+      }
+    },
+    {
+      "label": "Frontend: Serve",
+      "type": "shell",
+      "command": "cd frontend; npm run dev",
+      "isBackground": true,
+      "presentation": { "reveal": "always", "panel": "dedicated" },
+      "problemMatcher": {
+        "pattern": { "regexp": "^never-matches$", "file": 1, "location": 2, "message": 3 },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "VITE",
+          "endsPattern": "ready in"
+        }
+      }
+    },
+    {
+      "label": "Dev: Start Everything",
+      "dependsOn": ["OPA: Up", "Jaeger: Up", "Backend: Serve", "Frontend: Serve", "OPA: Seed & Activate Policy Packs"],
+      "dependsOrder": "parallel",
+      "problemMatcher": []
+    }
+  ]
+}

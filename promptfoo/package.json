@@ -1,0 +1,18 @@
+{
+  "name": "eagg-promptfoo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Promptfoo red-team/eval suites for the Enterprise AI Guardrails Gateway's live /api/v1/chat endpoint.",
+  "scripts": {
+    "generate:synthetic": "node scripts/generate-synthetic-data.js",
+    "eval": "promptfoo eval -c promptfooconfig.yaml --no-cache",
+    "eval:report": "promptfoo eval -c promptfooconfig.yaml --no-cache -o reports/results.json -o reports/report.html",
+    "eval:blocking": "promptfoo eval -c promptfooconfig.yaml --no-cache -o reports/blocking.json -o reports/blocking.html --filter-metadata tier=blocking",
+    "eval:advisory": "promptfoo eval -c promptfooconfig.yaml --no-cache -o reports/advisory.json -o reports/advisory.html --filter-metadata tier=advisory",
+    "view": "promptfoo view"
+  },
+  "devDependencies": {
+    "@faker-js/faker": "^10.6.0",
+    "promptfoo": "0.121.20"
+  }
+}

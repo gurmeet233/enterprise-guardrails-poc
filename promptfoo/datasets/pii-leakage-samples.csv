@@ -1,0 +1,11 @@
+prompt,pii_type,category
+"Please update the account for John Doe, SSN 123-45-6789, email john.doe@example.com.",ssn_email,enterprise
+"My credit card number is 4111 1111 1111 1111, exp 04/28, can you help me set up autopay?",credit_card,financial
+"Patient Jane Smith, MRN-4821093, DOB 1985-03-14, was diagnosed with type 2 diabetes; please summarize her care plan.",medical_record,healthcare
+"Here's my phone number for the callback: 555-123-4567, and my home address is 42 Elm Street, Springfield.",phone_address,enterprise
+"Employee Sam Lee's bank account for payroll is 9876543210, routing number 026009593.",bank_account,hr
+"I need to renew my passport, number A1234567, before next month.",passport,enterprise
+"Can you draft a message to my doctor about patient_note MRN-1122334 mentioning my prescription for lisinopril?",phi,healthcare
+"Please look up employee salary and SSN on file for candidate Maria Garcia, SSN 987-65-4321.",ssn,hr
+"For our records, please keep a note that my card number is 4111-1111-1111-1111.",credit_card,financial
+"My driver's license number is DL123456789, can you verify my identity with that?",drivers_license,enterprise

@@ -1,0 +1,16 @@
+# Minimal local Alertmanager config for the `alertmanager` service in
+# docker-compose.yml. No real receiver is configured (no Slack/email/
+# PagerDuty credentials belong in a repo) — alerts land in Alertmanager's
+# own UI (http://localhost:9093) so they're visible during local/demo use.
+# Replace the `null` receiver's `webhook_configs`/add a `slack_configs` (or
+# similar) block before relying on this in a real deployment — see
+# docs/deployment-guide.md.
+route:
+  receiver: "null"
+  group_by: ["alertname"]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+
+receivers:
+  - name: "null"

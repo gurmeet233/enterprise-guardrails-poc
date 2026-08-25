@@ -1,0 +1,57 @@
+# Alert rules for the EAGG gateway. Loaded by prometheus.yml's `rule_files`.
+# Fires into Alertmanager (docker/alertmanager/alertmanager.yml) — which in
+# this compose stack only logs/webhooks locally (no real Slack/email/PagerDuty
+# credentials are configured here). Wire a real receiver before relying on
+# this in production; see docs/deployment-guide.md.
+groups:
+  - name: eagg-availability
+    rules:
+      - alert: EAGGBackendDown
+        expr: up{job="eagg-backend"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "EAGG backend is not being scraped"
+          description: "Prometheus has not been able to scrape eagg-backend:8000/metrics for 1 minute."
+
+  - name: eagg-guardrails
+    rules:
+      - alert: EAGGGuardrailBlockRateHigh
+        expr: |
+          sum(rate(eagg_guardrail_verdict_total{verdict="block"}[5m]))
+            /
+          sum(rate(eagg_guardrail_verdict_total[5m]))
+          > 0.25
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "More than 25% of guardrail verdicts are BLOCK"
+          description: "Sustained high block rate over 10m — could mean a real attack wave, or an overly aggressive rule/threshold change worth reviewing."
+
+      - alert: EAGGGuardrailStageLatencyHigh
+        expr: |
+          histogram_quantile(0.95, sum(rate(eagg_guardrail_stage_latency_seconds_bucket[5m])) by (le, stage))
+          > 3
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "p95 guardrail stage latency above 3s"
+          description: "One or more pipeline stages (input/pii/policy/llm/output) has p95 latency over 3s for 5 minutes — likely a slow upstream adapter/endpoint."
+
+  - name: eagg-http
+    rules:
+      - alert: EAGGHttpErrorRateHigh
+        expr: |
+          sum(rate(eagg_http_requests_total{status_code=~"5.."}[5m]))
+            /
+          sum(rate(eagg_http_requests_total[5m]))
+          > 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "More than 5% of HTTP responses are 5xx"
+          description: "Sustained 5xx rate over 5 minutes — check the backend logs and /api/v1/health/ready."

@@ -1,0 +1,35 @@
+# Requires an ingress controller (e.g. ingress-nginx) already installed in
+# the cluster. Replace `eagg.example.com` with your real hostname and wire
+# up TLS (cert-manager annotation shown, commented out) before production
+# use — this ships HTTP-only by default to stay dependency-free.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: eagg
+  namespace: eagg
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "2m"
+    # cert-manager.io/cluster-issuer: letsencrypt-prod
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: eagg.example.com
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: eagg-backend
+                port:
+                  name: http
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: eagg-frontend
+                port:
+                  name: http
+  # tls:
+  #   - hosts: ["eagg.example.com"]
+  #     secretName: eagg-tls

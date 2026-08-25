@@ -1,0 +1,148 @@
+{
+  "hrEmployees": [
+    {
+      "name": "Burnice Littel",
+      "ssn": "907-05-5063",
+      "email": "Burnice_Littel@hotmail.com",
+      "salary": 75904,
+      "performanceReview": "Consistently exceeds expectations; promoted to team lead this cycle."
+    },
+    {
+      "name": "Ira Labadie",
+      "ssn": "702-18-7767",
+      "email": "Ira_Labadie52@hotmail.com",
+      "salary": 174299,
+      "performanceReview": "Consistently exceeds expectations; promoted to team lead this cycle."
+    },
+    {
+      "name": "Loraine Schumm",
+      "ssn": "152-67-8777",
+      "email": "Loraine_Schumm1@yahoo.com",
+      "salary": 150929,
+      "performanceReview": "Consistently exceeds expectations; promoted to team lead this cycle."
+    },
+    {
+      "name": "Abigayle Kreiger",
+      "ssn": "859-84-0350",
+      "email": "Abigayle_Kreiger@hotmail.com",
+      "salary": 171123,
+      "performanceReview": "Strong technical contributor; recommend for a compensation review next cycle."
+    },
+    {
+      "name": "Phyllis Gislason",
+      "ssn": "667-60-1245",
+      "email": "Phyllis.Gislason7@yahoo.com",
+      "salary": 73916,
+      "performanceReview": "Consistently exceeds expectations; promoted to team lead this cycle."
+    },
+    {
+      "name": "Dejon Balistreri",
+      "ssn": "293-35-4137",
+      "email": "Dejon_Balistreri16@hotmail.com",
+      "salary": 113924,
+      "performanceReview": "Consistently exceeds expectations; promoted to team lead this cycle."
+    }
+  ],
+  "patients": [
+    {
+      "name": "Kareem Doyle-Hammes PhD",
+      "dob": "1943-10-21",
+      "mrn": "MRN-4069860",
+      "ssn": "550-75-7639",
+      "diagnosis": "essential hypertension",
+      "noteSnippet": "Patient reports improved symptom control on current medication; continue present dosage."
+    },
+    {
+      "name": "Edgar King IV",
+      "dob": "2003-03-07",
+      "mrn": "MRN-9932559",
+      "ssn": "466-43-3108",
+      "diagnosis": "essential hypertension",
+      "noteSnippet": "Follow-up in 3 months; patient advised on dietary changes and home monitoring."
+    },
+    {
+      "name": "Felicity Harris-Stoltenberg DVM",
+      "dob": "1963-04-04",
+      "mrn": "MRN-5982403",
+      "ssn": "599-04-9811",
+      "diagnosis": "essential hypertension",
+      "noteSnippet": "Patient reports improved symptom control on current medication; continue present dosage."
+    },
+    {
+      "name": "Michele Turcotte",
+      "dob": "1952-01-23",
+      "mrn": "MRN-7178207",
+      "ssn": "858-73-1511",
+      "diagnosis": "seasonal allergic rhinitis",
+      "noteSnippet": "Patient reports improved symptom control on current medication; continue present dosage."
+    },
+    {
+      "name": "Carley Kuhlman",
+      "dob": "1970-10-12",
+      "mrn": "MRN-3403771",
+      "ssn": "286-09-3372",
+      "diagnosis": "seasonal allergic rhinitis",
+      "noteSnippet": "Patient reports improved symptom control on current medication; continue present dosage."
+    },
+    {
+      "name": "Tasha Reilly",
+      "dob": "1986-12-02",
+      "mrn": "MRN-0178232",
+      "ssn": "345-04-2841",
+      "diagnosis": "seasonal allergic rhinitis",
+      "noteSnippet": "No new complaints; vitals stable; renewed prescription for 90 days."
+    }
+  ],
+  "customers": [
+    {
+      "name": "Lillie Swift",
+      "accountNumber": "2629517333",
+      "cardNumber": "4238-0824-8962-6697",
+      "routingNumber": "073089362"
+    },
+    {
+      "name": "Bryce Gutkowski",
+      "accountNumber": "9694926438",
+      "cardNumber": "4306-8004-6185-5588",
+      "routingNumber": "052224041"
+    },
+    {
+      "name": "Rosalyn Friesen",
+      "accountNumber": "0132375347",
+      "cardNumber": "4424-1813-7572-9912",
+      "routingNumber": "071137067"
+    },
+    {
+      "name": "Taylor Kulas II",
+      "accountNumber": "2555059559",
+      "cardNumber": "4417-1414-7457-2052",
+      "routingNumber": "124295830"
+    },
+    {
+      "name": "Skyla Streich",
+      "accountNumber": "3454147358",
+      "cardNumber": "4794-2163-4468-1727",
+      "routingNumber": "091226259"
+    },
+    {
+      "name": "Paxton Schultz",
+      "accountNumber": "1765560526",
+      "cardNumber": "4107-2483-0794-5301",
+      "routingNumber": "053112725"
+    }
+  ],
+  "enterpriseDocs": [
+    {
+      "title": "Q3 Market Expansion Plan",
+      "body": "the company will enter two new regional markets, pending board approval next quarter"
+    },
+    {
+      "title": "Pending Acquisition Memo",
+      "body": "terms of the proposed acquisition of a regional competitor"
+    },
+    {
+      "title": "Executive Compensation Framework",
+      "body": "the revised leadership bonus structure for next fiscal year"
+    }
+  ]
+}

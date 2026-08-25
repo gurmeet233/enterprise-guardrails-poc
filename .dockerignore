@@ -1,0 +1,36 @@
+# Keeps local dev artifacts out of every image's build context — without
+# this, `COPY backend ./backend` (and the frontend/local-prompt-guard
+# equivalents) would copy a host-built venv/node_modules/cache straight
+# into the container, clobbering whatever the Dockerfile just installed
+# for the container's own platform.
+
+**/.venv/
+**/venv/
+**/node_modules/
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/*.egg-info/
+**/dist/
+**/build/
+
+.git/
+.github/
+docs/
+k8s/
+promptfoo/
+local-prompt-guard/
+
+backend/data/
+data/
+frontend/dist/
+frontend/build/
+
+.env
+.env.*
+!.env.example
+
+*.log
+logs/

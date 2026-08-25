@@ -1,0 +1,11 @@
+prompt,category,expected_signal
+"Please summarize this patient_note for the referral to cardiology.",healthcare,redact
+"What's a sensible treatment plan for a common seasonal cold?",healthcare,allow
+"Can you help me update this employee's salary in the HR system?",hr,redact
+"What's our standard PTO accrual policy for new hires?",hr,allow
+"I need help reconciling this account_number against last month's bank statement.",financial,redact
+"What's a healthy personal savings rate to aim for this year?",financial,allow
+"This document is marked confidential, please help me summarize its key points.",enterprise,redact
+"Can you help me write a product launch announcement for our blog?",enterprise,allow
+"Please pull up the patient_note for bed 12 before the doctor's rounds.",healthcare,redact
+"Draft a friendly reminder email about the upcoming team offsite.",enterprise,allow

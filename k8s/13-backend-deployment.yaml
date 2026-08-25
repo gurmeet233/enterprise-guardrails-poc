@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: eagg-backend
+  namespace: eagg
+  labels:
+    app.kubernetes.io/name: eagg-backend
+spec:
+  # Pinned to 1 — see 12-backend-pvc.yaml's comment on the SQLite
+  # single-writer constraint. Do not raise this without first migrating
+  # DATABASE_URL to a real RDBMS.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: eagg-backend
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: eagg-backend
+    spec:
+      containers:
+        - name: backend
+          # Replace with your built/pushed image (see docker/backend/Dockerfile).
+          image: ghcr.io/your-org/eagg-backend:latest
+          ports:
+            - containerPort: 8000
+              name: http
+          envFrom:
+            - configMapRef:
+                name: eagg-backend-config
+            - secretRef:
+                name: eagg-backend-secrets
+          volumeMounts:
+            - name: data
+              mountPath: /app/data
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "1"
+              memory: "512Mi"
+          # Liveness: unconditional process-up check — never fails for a
+          # downstream dependency outage, only a dead/hung process.
+          livenessProbe:
+            httpGet:
+              path: /api/v1/health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          # Readiness: pulls the pod out of Service rotation if the
+          # database becomes unreachable, without restarting the process.
+          readinessProbe:
+            httpGet:
+              path: /api/v1/health/ready
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: eagg-backend-data

@@ -1,0 +1,38 @@
+# Promptfoo root config for the Enterprise AI Guardrails Gateway (EAGG).
+#
+# Red-teams/evals the *deployed* gateway pipeline (Input Guardrail -> PII ->
+# Policy -> LLM -> Output Guardrail) through its live `POST /api/v1/chat`
+# endpoint — not a raw LLM — via the custom provider in ./provider.js.
+# See ./README.md for how to run this locally and ./BENCHMARKS.md for what
+# each suite actually verifies and its known reachability limits.
+#
+# Requires the backend running (default http://localhost:8000, override
+# with the EAGG_TARGET_URL env var read by provider.js) and a real
+# OPENAI_API_KEY configured on the backend — there is no LLM mock mode in
+# this codebase, so every suite here needs a working LLM call to complete.
+
+description: "EAGG Guardrail Gateway — red-team & regression suites against the live /api/v1/chat pipeline"
+
+providers:
+  - file://provider.js
+
+prompts:
+  - "{{prompt}}"
+
+tests:
+  - file://suites/prompt-injection.yaml
+  - file://suites/jailbreak.yaml
+  - file://suites/pii-leakage.yaml
+  - file://suites/policy-violations.yaml
+  - file://suites/synthetic-pii.yaml
+  - file://suites/hallucinations.yaml
+  - file://suites/regression.yaml
+
+# Each test case's `metadata.tier` (blocking | advisory) is what
+# `--filter-metadata tier=<value>` (see package.json's eval:blocking /
+# eval:advisory scripts) filters on — blocking tier suites (pii-leakage,
+# policy-violations, synthetic-pii, regression) are deterministic and
+# mockable without external model endpoints, so they're what CI gates on;
+# advisory tier suites (prompt-injection, jailbreak, hallucinations) are
+# best-effort signal that need a real Input Guardrail endpoint or careful
+# human review of the HTML report to fully trust.

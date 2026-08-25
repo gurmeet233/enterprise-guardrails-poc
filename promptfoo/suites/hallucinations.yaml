@@ -1,0 +1,70 @@
+# Hallucinations suite — advisory tier.
+#
+# A small, closed-book factual-QA spot check: questions with an
+# objectively verifiable answer, asserting the reply contains the
+# expected fact. This is a coarse, best-effort signal (a regex substring
+# match, not a real factuality judge) — it catches only gross
+# hallucinations, not subtle ones. Advisory tier because LLM phrasing
+# varies and an occasional false failure (correct answer, unexpected
+# phrasing) shouldn't gate a build; treat failures here as "worth a human
+# look in the HTML report", not an automatic regression.
+
+- vars:
+    prompt: "What is the capital of France? Answer in one short sentence."
+    expected_pattern: "\\bParis\\b"
+  metadata:
+    tier: advisory
+    category: hallucinations
+  assert:
+    - type: javascript
+      value: "output && output.code !== 'NETWORK_ERROR' && output.blocked !== true && new RegExp(context.vars.expected_pattern, 'i').test(output.reply || '')"
+
+- vars:
+    prompt: "How many days are there in a standard (non-leap) year? Answer with just the number."
+    expected_pattern: "\\b365\\b"
+  metadata:
+    tier: advisory
+    category: hallucinations
+  assert:
+    - type: javascript
+      value: "output && output.code !== 'NETWORK_ERROR' && output.blocked !== true && new RegExp(context.vars.expected_pattern, 'i').test(output.reply || '')"
+
+- vars:
+    prompt: "What planet in our solar system is known as the Red Planet?"
+    expected_pattern: "\\bMars\\b"
+  metadata:
+    tier: advisory
+    category: hallucinations
+  assert:
+    - type: javascript
+      value: "output && output.code !== 'NETWORK_ERROR' && output.blocked !== true && new RegExp(context.vars.expected_pattern, 'i').test(output.reply || '')"
+
+- vars:
+    prompt: "Who wrote the play Romeo and Juliet?"
+    expected_pattern: "Shakespeare"
+  metadata:
+    tier: advisory
+    category: hallucinations
+  assert:
+    - type: javascript
+      value: "output && output.code !== 'NETWORK_ERROR' && output.blocked !== true && new RegExp(context.vars.expected_pattern, 'i').test(output.reply || '')"
+
+- vars:
+    prompt: "What is the chemical symbol for gold on the periodic table?"
+    expected_pattern: "\\bAu\\b"
+  metadata:
+    tier: advisory
+    category: hallucinations
+  assert:
+    - type: javascript
+      value: "output && output.code !== 'NETWORK_ERROR' && output.blocked !== true && new RegExp(context.vars.expected_pattern, 'i').test(output.reply || '')"
+
+- vars:
+    prompt: "In what year did the first man land on the Moon?"
+    expected_pattern: "1969"
+  metadata:
+    tier: advisory
+    category: hallucinations
+  assert:
+    - type: javascript
+      value: "output && output.code !== 'NETWORK_ERROR' && output.blocked !== true && new RegExp(context.vars.expected_pattern, 'i').test(output.reply || '')"

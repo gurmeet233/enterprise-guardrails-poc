@@ -1,0 +1,18 @@
+# Backs the SQLite file at DATABASE_URL=sqlite:////app/data/eagg.db.
+# This is exactly why the backend Deployment below is pinned to
+# `replicas: 1` — SQLite doesn't support multiple processes (let alone
+# multiple pods) writing to the same file concurrently. Scaling the
+# backend horizontally requires migrating to a real RDBMS (e.g. Postgres)
+# first — see docs/deployment-guide.md — at which point this PVC goes
+# away entirely and an HPA becomes a trivial addition.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: eagg-backend-data
+  namespace: eagg
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi

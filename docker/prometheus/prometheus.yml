@@ -1,0 +1,37 @@
+# Scrape config for the `prometheus` service in docker-compose.yml.
+# Metrics are defined in backend/observability/metrics.py and exposed at
+# GET /metrics (deliberately outside the versioned /api/v1 prefix).
+global:
+  scrape_interval: 15s
+
+rule_files:
+  - /etc/prometheus/alert_rules.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+scrape_configs:
+  # `host.docker.internal` (Docker Desktop's special DNS name for the host
+  # machine, Windows/Mac only) rather than the compose service name
+  # `backend` — this project's documented local dev workflow
+  # (scripts/start-dev.ps1, .vscode/tasks.json) runs the backend directly
+  # on the host via `uvicorn`, not as a compose-managed container, so
+  # `backend:8000` never resolves (confirmed live: Prometheus reported
+  # this target down with a DNS lookup failure). `host.docker.internal`
+  # works either way, since the backend publishes 8000 to the host in both
+  # modes — host-run uvicorn binds it directly, and `docker-compose.yml`'s
+  # `backend` service also maps `"8000:8000"` back onto the host.
+  - job_name: eagg-backend
+    static_configs:
+      - targets: ["host.docker.internal:8000"]
+    metrics_path: /metrics
+
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  - job_name: alertmanager
+    static_configs:
+      - targets: ["alertmanager:9093"]

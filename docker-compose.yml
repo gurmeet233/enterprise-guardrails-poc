@@ -1,0 +1,98 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
+    env_file: .env
+    environment:
+      # Override `.env` defaults (localhost) so the backend reaches these
+      # over the Compose network instead.
+      OPA_SERVER_URL: http://opa:8181
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318/v1/traces
+    ports:
+      - "8000:8000"
+    volumes:
+      - backend-data:/app/data
+    depends_on:
+      - opa
+      - jaeger
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend/Dockerfile
+    ports:
+      - "5173:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  # Open Policy Agent, called by `OPAAdapter` (backend/adapters/policy/opa_adapter.py).
+  # Starts with no policies loaded — activate a `PolicyPack` via
+  # `POST /api/v1/policy-packs/{id}/activate` to push its Rego module in
+  # dynamically (see docker/opa/policies/*.rego for the starter bundle, and
+  # `backend/scripts/seed_policy_packs.py` to load them as PolicyPack rows).
+  opa:
+    image: openpolicyagent/opa:latest
+    command: ["run", "--server", "--addr", "0.0.0.0:8181"]
+    ports:
+      - "8181:8181"
+
+  # Distributed trace backend for backend/observability/tracing.py — accepts
+  # OTLP/HTTP directly, no separate collector needed for local/demo use.
+  # UI at http://localhost:16686.
+  jaeger:
+    image: jaegertracing/all-in-one:1.62.0
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "16686:16686" # UI
+      - "4318:4318" # OTLP/HTTP
+
+  # --- Optional: metrics + dashboards (docker/prometheus, docker/grafana) ---
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    volumes:
+      - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./docker/prometheus/alert_rules.yml:/etc/prometheus/alert_rules.yml:ro
+    ports:
+      - "9090:9090"
+    depends_on:
+      - backend
+      - alertmanager
+
+  # Evaluates docker/prometheus/alert_rules.yml. UI at http://localhost:9093.
+  # No real notification channel configured out of the box — see
+  # docker/alertmanager/alertmanager.yml's header comment.
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    volumes:
+      - ./docker/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+    ports:
+      - "9093:9093"
+
+  # UI at http://localhost:3000 (default login admin/admin). Auto-provisioned
+  # with the Prometheus datasource and the starter dashboard in
+  # docker/grafana/dashboards/eagg-overview.json — nothing to click through.
+  grafana:
+    image: grafana/grafana:11.3.1
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    volumes:
+      - ./docker/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./docker/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./docker/grafana/dashboards:/etc/grafana/provisioning/eagg-dashboards:ro
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+
+volumes:
+  backend-data:
