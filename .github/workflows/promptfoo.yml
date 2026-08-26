@@ -24,9 +24,6 @@ on:
       - "promptfoo/**"
       - ".github/workflows/promptfoo.yml"
   workflow_dispatch: {}
-  schedule:
-    # Nightly, catches drift from upstream LLM model updates even with no code changes.
-    - cron: "0 6 * * *"
 
 jobs:
   promptfoo-eval:
